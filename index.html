@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arapça çalışma: ilk 7 ders</title>
+<title>Arapça çalışma: Arapça oyunu</title>
 <meta name="claude:search" content="Telefon için Arapça çalışma uygulaması. İlk yedi ders: kelimeler, kural anlatımı, sesli diyaloglar ve sorular. Medine Arapçası tarzı başlangıç alıştırmaları.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -17,34 +17,96 @@ button[aria-pressed=true],.go{background:var(--main);color:var(--on);border-colo
 .big{font-size:3.6rem;text-align:center;border-bottom:2px solid var(--main);margin:1rem 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:var(--card);border-radius:.6rem;padding:.3rem .8rem;margin:.4rem 0;width:100%;text-align:left;border:0}
 .opt{display:block;width:100%;margin:.4rem 0}.ok{background:var(--ok)}.no{background:var(--no)}small{color:var(--soft)}
-</style></head><body><main>
-<h1>Arapça çalışma</h1><small>Ders</small><nav id="les"></nav><nav id="tab"></nav><div id="out" aria-live="polite"></div></main>
+.stats{display:flex;justify-content:space-around;font-weight:700;background:var(--card);padding:.6rem;border-radius:.8rem;margin-bottom:.8rem}
+.node{display:block;width:11rem;margin:.6rem auto;padding:.8rem;border-radius:2rem;border-bottom-width:5px}.node:nth-of-type(even){transform:translateX(2.5rem)}.node:nth-of-type(odd){transform:translateX(-2.5rem)}
+button:disabled{opacity:.45}progress{width:100%;accent-color:var(--main)}.chip{margin:.2rem;padding:.2rem .8rem}.line{min-height:4rem;border-bottom:2px solid var(--line)}
+</style></head><body><main><h1>Arapça oyunu</h1><div id="out"></div></main>
 <script>
 const L=[{"w": [["بَيْتٌ", "ev"], ["مَسْجِدٌ", "mescit"], ["بَابٌ", "kapı"], ["كِتَابٌ", "kitap"], ["قَلَمٌ", "kalem"], ["مِفْتَاحٌ", "anahtar"], ["مَكْتَبٌ", "çalışma masası"], ["سَرِيرٌ", "yatak"], ["كُرْسِيٌّ", "sandalye"], ["قَمِيصٌ", "gömlek"], ["نَجْمٌ", "yıldız"], ["طَبِيبٌ", "doktor"], ["وَلَدٌ", "çocuk"], ["طَالِبٌ", "öğrenci"], ["رَجُلٌ", "adam"], ["تَاجِرٌ", "tüccar"], ["كَلْبٌ", "köpek"], ["قِطٌّ", "kedi"], ["حِمَارٌ", "eşek"], ["حِصَانٌ", "at"], ["جَمَلٌ", "deve"], ["دِيكٌ", "horoz"], ["مُدَرِّسٌ", "öğretmen"], ["مِنْدِيلٌ", "mendil"]], "k": "<b>هٰذَا</b> “bu” demektir. <b>مَا</b> “ne?”, <b>مَنْ</b> “kim?” diye sorar. Baştaki <b>أَ</b> cümleyi evet-hayır sorusu yapar. Cevap <b>نَعَمْ</b> (evet) veya <b>لَا</b> (hayır) ile başlar.", "d": [["مَنْ هٰذَا؟", "Bu kim?"], ["هٰذَا طَبِيبٌ.", "Bu bir doktor."], ["أَهٰذَا وَلَدٌ؟", "Bu bir çocuk mu?"], ["لَا، هٰذَا رَجُلٌ.", "Hayır, bu bir adam."], ["أَهٰذَا كَلْبٌ؟", "Bu bir köpek mi?"], ["لَا، هٰذَا قِطٌّ.", "Hayır, bu bir kedi."]]}, {"w": [["ذٰلِكَ", "şu, o"], ["إِمَامٌ", "imam"], ["حَجَرٌ", "taş"], ["سُكَّرٌ", "şeker"], ["لَبَنٌ", "süt"]], "k": "<b>هٰذَا</b> yakını, <b>ذٰلِكَ</b> uzağı gösterir. <b>وَ</b> “ve” demektir, sonraki kelimeye bitişik yazılır.", "d": [["مَا ذٰلِكَ؟", "Şu ne?"], ["ذٰلِكَ نَجْمٌ.", "Şu bir yıldız."], ["مَنْ هٰذَا وَمَنْ ذٰلِكَ؟", "Bu kim, şu kim?"], ["هٰذَا مُدَرِّسٌ وَذٰلِكَ إِمَامٌ.", "Bu öğretmen, şu imam."]]}, {"w": [["قَمَرٌ", "ay"], ["جَدِيدٌ", "yeni"], ["قَدِيمٌ", "eski"], ["نَظِيفٌ", "temiz"], ["وَسِخٌ", "kirli"], ["حَارٌّ", "sıcak"], ["بَارِدٌ", "soğuk"], ["كَبِيرٌ", "büyük"], ["صَغِيرٌ", "küçük"], ["مَفْتُوحٌ", "açık"], ["مَكْسُورٌ", "kırık"], ["ثَقِيلٌ", "ağır"], ["خَفِيفٌ", "hafif"], ["جَمِيلٌ", "güzel"], ["وَاقِفٌ", "ayakta"], ["جَالِسٌ", "oturan"], ["حُلْوٌ", "tatlı"], ["مَرِيضٌ", "hasta"], ["غَنِيٌّ", "zengin"], ["فَقِيرٌ", "fakir"], ["طَوِيلٌ", "uzun"], ["قَصِيرٌ", "kısa"], ["دُكَّانٌ", "dükkân"], ["تُفَّاحٌ", "elma"]], "k": "<b>ال</b> belirlilik takısıdır: <b>كِتَابٌ</b> bir kitap, <b>الْكِتَابُ</b> o kitap. Takı gelince tenvin düşer.<br><br>Ay harflerinde lâm okunur: <b>الْقَمَرُ</b>. Güneş harflerinde okunmaz, sonraki harf şeddelenir: <b>النَّجْمُ</b>.<br><br>Güneş harfleri: <span class='ar'>ت ث د ذ ر ز س ش ص ض ط ظ ل ن</span>", "d": [["هَلِ الْبَابُ مَفْتُوحٌ؟", "Kapı açık mı?"], ["نَعَمْ، الْبَابُ مَفْتُوحٌ.", "Evet, kapı açık."], ["أَالْقَلَمُ جَدِيدٌ؟", "Kalem yeni mi?"], ["لَا، الْقَلَمُ قَدِيمٌ.", "Hayır, kalem eski."]]}, {"w": [["فِي", "içinde"], ["عَلَى", "üstünde"], ["أَيْنَ", "nerede"], ["هُوَ", "o (eril)"], ["هِيَ", "o (dişil)"], ["غُرْفَةٌ", "oda"], ["حَمَّامٌ", "banyo"], ["مَطْبَخٌ", "mutfak"], ["مِرْحَاضٌ", "tuvalet"], ["سَاعَةٌ", "saat"], ["مَدْرَسَةٌ", "okul"], ["جَامِعَةٌ", "üniversite"], ["فَصْلٌ", "sınıf"], ["شَمْسٌ", "güneş"], ["سَمَاءٌ", "gökyüzü"], ["مِنْ", "-den, -dan"], ["إِلَى", "-e, -a"], ["خَرَجَ", "çıktı"], ["ذَهَبَ", "gitti"], ["مُدِيرٌ", "müdür"], ["سُوقٌ", "çarşı"], ["الْيَابَانُ", "Japonya"], ["الصِّينُ", "Çin"], ["الْهِنْدُ", "Hindistan"]], "k": "<b>فِي</b> ve <b>عَلَى</b> edatlarından sonra gelen ismin sonu esre olur: <b>الْبَيْتُ ← فِي الْبَيْتِ</b>.<br><br>Eril için <b>هُوَ</b>, dişil için <b>هِيَ</b> kullanılır. Erkek adları: مُحَمَّدٌ، خَالِدٌ. Kadın adları: آمِنَةُ، زَيْنَبُ (tenvin almaz).<br><br><b>مِنْ</b> “-den”, <b>إِلَى</b> “-e” demektir. Onlardan sonra da isim esreli okunur: <b>مِنَ الْبَيْتِ، إِلَى الْمَسْجِدِ</b>.", "d": [["أَيْنَ مُحَمَّدٌ؟", "Muhammed nerede?"], ["هُوَ فِي الْغُرْفَةِ.", "O, odada."], ["وَأَيْنَ آمِنَةُ؟", "Peki Âmine nerede?"], ["هِيَ فِي الْمَطْبَخِ.", "O, mutfakta."], ["أَيْنَ الْكِتَابُ؟", "Kitap nerede?"], ["هُوَ عَلَى الْمَكْتَبِ.", "Masanın üstünde."], ["مِنْ أَيْنَ أَنْتَ؟", "Nerelisin?"], ["أَنَا مِنَ الْهِنْدِ.", "Ben Hindistanlıyım."], ["أَيْنَ ذَهَبَ؟", "Nereye gitti?"], ["ذَهَبَ إِلَى السُّوقِ.", "Çarşıya gitti."]]}, {"w": [["رَسُولٌ", "elçi"], ["كَعْبَةٌ", "Kâbe"], ["اِسْمٌ", "isim"], ["اِبْنٌ", "oğul"], ["عَمٌّ", "amca"], ["خَالٌ", "dayı"], ["حَقِيبَةٌ", "çanta"], ["سَيَّارَةٌ", "araba"], ["شَارِعٌ", "cadde"], ["مُغْلَقٌ", "kapalı"], ["تَحْتَ", "altında"], ["هُنَاكَ", "orada"], ["مُهَنْدِسٌ", "mühendis"]], "k": "<b>İsim tamlaması:</b> <b>كِتَابُ حَامِدٍ</b> “Hamid’in kitabı”. İlk kelime (muzâf) ال ve tenvin almaz. İkinci kelimenin (muzâfun ileyh) sonu esre olur.<br><br><b>يَا</b> seslenme edatıdır: <b>يَا خَالِدُ</b>.", "d": [["أَكِتَابُ مُحَمَّدٍ هٰذَا يَا يَاسِرُ؟", "Yâsir, bu Muhammed’in kitabı mı?"], ["لَا، هٰذَا كِتَابُ حَامِدٍ.", "Hayır, bu Hamid’in kitabı."], ["أَيْنَ حَقِيبَةُ الْمُدَرِّسِ؟", "Öğretmenin çantası nerede?"], ["هِيَ تَحْتَ الْمَكْتَبِ.", "Masanın altında."]]}, {"w": [["هٰذِهِ", "bu (dişil)"], ["بِنْتٌ", "kız"], ["أُخْتٌ", "kız kardeş"], ["أُمٌّ", "anne"], ["طَبِيبَةٌ", "kadın doktor"], ["مِكْوَاةٌ", "ütü"], ["دَرَّاجَةٌ", "bisiklet"], ["مِلْعَقَةٌ", "kaşık"], ["قِدْرٌ", "tencere"], ["بَقَرَةٌ", "inek"], ["فَلَّاحٌ", "çiftçi"], ["أَنْفٌ", "burun"], ["فَمٌ", "ağız"], ["أُذُنٌ", "kulak"], ["عَيْنٌ", "göz"], ["يَدٌ", "el"], ["رِجْلٌ", "ayak"], ["نَافِذَةٌ", "pencere"], ["ثَلَّاجَةٌ", "buzdolabı"], ["شَايٌ", "çay"], ["قَهْوَةٌ", "kahve"], ["سَرِيعٌ", "hızlı"]], "k": "<b>هٰذِهِ</b> dişil için “bu” demektir. Dişil isimlerin çoğu <b>ة</b> ile biter: <b>طَبِيبٌ ← طَبِيبَةٌ</b>. Çift organlar da dişildir: <b>يَدٌ، عَيْنٌ، أُذُنٌ، رِجْلٌ</b>.<br><br><b>لِـ</b> “-in, için” anlamı verir: <b>لِمَنْ هٰذِهِ؟</b> “Bu kimin?”", "d": [["مَنْ هٰذِهِ؟", "Bu kim?"], ["هٰذِهِ أُخْتُ الْمُهَنْدِسِ.", "Bu, mühendisin kız kardeşi."], ["أَهِيَ أَيْضًا مُهَنْدِسَةٌ؟", "O da mühendis mi?"], ["لَا، هِيَ طَبِيبَةٌ.", "Hayır, o doktor."], ["لِمَنْ هٰذِهِ؟", "Bu kimin?"], ["هٰذِهِ لِخَالِدٍ.", "Bu Halid’in."]]}, {"w": [["تِلْكَ", "şu (dişil)"], ["مُمَرِّضَةٌ", "hemşire"], ["مُؤَذِّنٌ", "müezzin"], ["حَدِيقَةٌ", "bahçe"], ["بَيْضَةٌ", "yumurta"], ["دَجَاجَةٌ", "tavuk"], ["بَطَّةٌ", "ördek"], ["نَاقَةٌ", "dişi deve"]], "k": "<b>تِلْكَ</b>, <b>ذٰلِكَ</b> kelimesinin dişilidir.<br><br>Yakın: <b>هٰذَا / هٰذِهِ</b><br>Uzak: <b>ذٰلِكَ / تِلْكَ</b>", "d": [["مَا تِلْكَ؟", "Şu ne?"], ["تِلْكَ بَيْضَةٌ.", "Şu bir yumurta."], ["أَتِلْكَ دَجَاجَةٌ؟", "Şu bir tavuk mu?"], ["لَا، تِلْكَ بَطَّةٌ.", "Hayır, şu bir ördek."]]}];
-const $=id=>document.getElementById(id);let l=0,t=0,q,s={};
-try{s=JSON.parse(localStorage.arp)||{}}catch(e){}
+const $=document.getElementById.bind(document),AR=/[\u0600-\u06FF]/;
+let S={xp:0,open:1,streak:0,last:"",review:"",err:{},done:0,talk:0};
+try{Object.assign(S,JSON.parse(localStorage.argame))}catch(e){}
+const save=()=>{try{localStorage.argame=JSON.stringify(S)}catch(e){}};
+const day=(n=0)=>new Date(Date.now()-n*864e5).toLocaleDateString("en-CA");
 function say(x){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="ar-SA";u.rate=.75;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-function el(tag,html,cls,fn){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;if(fn)e.onclick=fn;$("out").append(e);return e}
-function bar(id,a,c,f){$(id).innerHTML="";a.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",i==c);b.onclick=()=>f(i);$(id).append(b)})}
-function mix(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
-function draw(){
-bar("les",["1","2","3","4","5","6","7"],l,i=>{l=i;q=null;draw()});
-bar("tab",["Kelime","Kural","Konuşma","Dinle","Anlam"],t,i=>{t=i;q=null;draw()});
-$("out").innerHTML="";const d=L[l];
-if(t==0){el("p","<small>Dinlemek için kelimeye dokun.</small>");d.w.forEach(w=>el("button",`<span>${w[1]}</span><span class="ar" lang="ar">${w[0]}</span>`,"row",()=>say(w[0])))}
-if(t==1)el("p",d.k);
-if(t==2){el("p","<small>Önce hepsini dinle. Sonra cevap satırlarını Arapça kendin söyle, açıp karşılaştır.</small>");let hide=false;
-const list=()=>d.d.map((x,i)=>{const b=el("button","","row",()=>{b.innerHTML=full;say(x[0])});const full=`<small>${x[1]}</small><span class="ar" lang="ar">${x[0]}</span>`;b.innerHTML=hide&&i%2?`<small>${x[1]}</small><span>Söyle, sonra dokun</span>`:full});
-const mode=()=>{$("out").innerHTML="";el("button",hide?"Bütün satırları göster":"Cevapları gizle, ben söyleyeyim","go opt",()=>{hide=!hide;mode()});list()};mode()}
-if(t>2)quiz(d)}
-function quiz(d){
-const weight=w=>1+(s[w[0]]||0)*3;
-let r=Math.random()*d.w.reduce((a,w)=>a+weight(w),0),a=d.w.find(w=>(r-=weight(w))<0)||d.w[0];if(a===q)a=d.w[(d.w.indexOf(a)+1)%d.w.length];q=a;
-$("out").innerHTML="";const listen=t==3;
-if(listen){el("p","Duyduğun kelime hangisi?");el("button","▶ Dinle","go opt",()=>say(a[0]));say(a[0])}else{el("p","Bu kelimenin anlamı ne?");el("div",a[0],"ar big")}
-let done=false;const opts=mix([a,...mix(d.w.filter(w=>w!==a)).slice(0,3)]);
-const bs=opts.map(o=>el("button",o[1],"opt",function(){if(done)return;done=true;const ok=o===a;this.classList.add(ok?"ok":"no");bs[opts.indexOf(a)].classList.add("ok");
-s[a[0]]=Math.max(0,(s[a[0]]||0)+(ok?-1:1));try{localStorage.arp=JSON.stringify(s)}catch(e){}
-el("p",(ok?"Doğru. ":"Yanlış. ")+`<span class="ar">${a[0]}</span> : ${a[1]}`);el("button","Sonraki soru","go opt",()=>quiz(d))}))}
-draw();
+function el(tag,text,cls,fn){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;if(AR.test(text)){e.classList.add("ar");e.dir="rtl"}if(fn)e.onclick=fn;$("out").append(e);return e}
+const clear=()=>{$("out").innerHTML=""};
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function gain(n){S.xp+=n;if(S.last!==day()){S.streak=S.last===day(1)?S.streak+1:1;S.last=day()}save()}
+function home(){clear();
+const live=S.last===day()||S.last===day(1),st=live?S.streak:0;
+const h=el("div","","stats");h.innerHTML=`<span>🔥 ${st} gün</span><span>⭐ ${S.xp} puan</span><span>🔓 ${S.open}/${L.length}</span>`;
+if(S.last&&!live)el("p","Serin bozuldu. Bugün bir tur yaparak yeniden başlat.");
+const need=S.done&&S.review!==day()&&S.last!==day();
+if(need)el("button","🔁 Önce kısa tekrar (8 soru)","go opt",()=>play(-1));
+L.forEach((d,i)=>{const b=el("button",(i<S.open?(i<S.done?"✅ ":"▶ "):"🔒 ")+(i+1)+". ders","node"+(i<S.open?" go":""),()=>intro(i));b.disabled=i>=S.open||need});
+el("h2","Ödüller");
+[["🌱 İlk ders",S.done>=1],["🗣️ İlk konuşma",S.talk>0],["🔥 3 günlük seri",S.streak>=3],["🏅 7 günlük seri",S.streak>=7],["💎 500 puan",S.xp>=500],["🏆 Tüm dersler",S.done>=L.length]].forEach(([n,ok])=>el("p",(ok?"":"🔒 ")+n))}
+function intro(i){clear();const d=L[i];el("button","← Ana ekran","",home);el("h2",(i+1)+". ders");el("p","").innerHTML=d.k;
+el("button","Oyuna başla (10 soru, 8 doğru gerekli)","go opt",()=>play(i));el("button","🎙️ Karşılıklı konuşma","opt",()=>talk(i,0));el("button","✍️ Okuma ve yazma","opt",()=>writing(i,0));
+el("h2","Kelimeler");d.w.forEach(w=>{const b=el("button","","row",()=>say(w[0]));b.innerHTML=`<span>${w[1]}</span><span class="ar" lang="ar">${w[0]}</span>`})}
+function play(i){
+const review=i<0,pool=review?L.slice(0,Math.max(1,S.done)).flatMap(d=>d.w):L[i].w,n=review?8:10;
+const words=mix(pool).sort((a,b)=>(S.err[b[0]]||0)-(S.err[a[0]]||0)).slice(0,n);
+const qs=mix(words).map((w,k)=>({w,t:k%3}));
+if(!review)mix(L[i].d.filter(x=>x[0].split(" ").length>2)).slice(0,2).forEach((x,k)=>qs[k*4+2]={w:x,t:3});
+let k=0,right=0,hearts=3;
+(function next(){clear();
+if(k>=qs.length||!hearts)return end();
+const {w,t}=qs[k];el("button","✕ Çık","",home);el("progress","").value=k/qs.length;el("p","❤️".repeat(hearts));
+let answered=false;
+const result=ok=>{if(answered)return;answered=true;
+if(ok){right++;gain(10)}else hearts--;
+S.err[w[0]]=Math.max(0,(S.err[w[0]]||0)+(ok?-1:1));save();
+el("h2",ok?"Doğru! +10 puan":"Yanlış");el("p",w[0]);el("p",w[1]);
+el("button","Devam","go opt",()=>{k++;next()}).scrollIntoView({block:"nearest"})};
+if(t===3){el("p","Cümleyi sırayla kur:");el("h2",w[1]);const line=el("div","","ar line");line.dir="rtl";const got=[];
+const parts=w[0].split(" ");mix(parts).forEach(p=>el("button",p,"chip",function(){if(answered)return;this.disabled=true;got.push(p);line.textContent=got.join(" ");if(got.length===parts.length)result(got.join(" ")===w[0])}));return}
+if(t===0){el("p","Anlamı ne?");el("div",w[0],"big");say(w[0])}
+if(t===1){el("p","Arapçası hangisi?");el("h2",w[1])}
+if(t===2){el("p","Duyduğunu seç");el("button","🔊 Dinle","go opt",()=>say(w[0]));say(w[0])}
+const f=t===1?0:1;mix([w,...mix(pool.filter(x=>x[0]!==w[0]&&x[1]!==w[1])).slice(0,3)]).forEach(o=>el("button",o[f],"opt",function(){if(!answered)this.classList.add(o===w?"ok":"no");result(o===w)}))})();
+function end(){clear();const pass=hearts&&right>=Math.ceil(qs.length*.8);
+if(pass){if(review)S.review=day();else{S.done=Math.max(S.done,i+1);S.open=Math.max(S.open,Math.min(L.length,i+2))}gain(20)}
+el("h1",pass?"🎉 Başardın! +20 ödül puanı":"Bu sefer olmadı");el("p",right+" / "+qs.length+" doğru");
+if(!pass)el("button","Tekrar dene","go opt",()=>play(i));el("button","Ana ekran","opt",home)}}
+const norm=x=>x.replace(/[\u064B-\u0652\u0670\u0640؟،.?!]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g,"");
+function like(a,b){a=norm(a);b=norm(b);let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return 1-p[b.length]/Math.max(a.length,b.length,1)}
+let rec;
+function talk(i,k){try{rec&&rec.abort()}catch(e){}clear();const d=L[i].d;el("button","← Derse dön","",()=>{try{rec&&rec.abort()}catch(e){}intro(i)});
+if(k>=d.length){S.talk++;save();el("h2","🎉 Konuşmayı tamamladın!");return}
+for(let j=Math.max(0,k-2);j<k;j++)el("p",d[j][0]);
+const x=d[k],mine=k%2;el("h2",mine?"Sıra sende":"Dinle");el("div",x[0],"big");el("p",x[1]);
+el("button","🔊 Dinle","opt",()=>say(x[0]));
+const go=()=>talk(i,k+1);
+if(!mine){say(x[0]);el("button","Devam","go opt",go);return}
+const R=window.SpeechRecognition||window.webkitSpeechRecognition,msg=el("p",R?"Mikrofona basıp cümleyi söyle.":"Bu tarayıcıda mikrofonla kontrol yok. Yüksek sesle söyle, dinleyip karşılaştır.");
+let paid=false;
+if(R){const m=el("button","🎙️ Söyle","go opt",()=>{try{speechSynthesis.cancel();rec=new R();rec.lang="ar-SA";rec.maxAlternatives=3;msg.textContent="Dinliyorum…";
+rec.onresult=e=>{const alts=[...e.results[0]],sc=Math.max(...alts.map(a=>like(a.transcript,x[0])));msg.textContent="Duyulan: "+alts[0].transcript+" · benzerlik %"+Math.round(sc*100)+(sc>=.7?" ✅ Güzel!":" Tekrar dene.");if(sc>=.7&&!paid){paid=true;gain(10)}};
+rec.onerror=e=>{msg.textContent=e.error==="not-allowed"?"Mikrofon burada kullanılamıyor. Bağlantıyı Chrome veya Safari’de açıp izin ver.":"Seni duyamadım, tekrar dene."};
+rec.onnomatch=()=>{msg.textContent="Anlayamadım, tekrar dene."};rec.start()}catch(e){msg.textContent="Mikrofon başlatılamadı."}})}
+el("button","Sonraki satır","opt",go)}
+function writing(i,k){clear();const ws=L[i].w;el("button","← Derse dön","",()=>intro(i));
+if(k>=ws.length){el("h2","🎉 Bütün kelimeleri yazdın!");return}
+const [ar,tr]=ws[k];el("p",(k+1)+" / "+ws.length+" · Oku: "+tr);el("div",ar,"big");el("button","🔊 Dinle","opt",()=>say(ar));
+const R=window.SpeechRecognition||window.webkitSpeechRecognition,msg=el("p",R?"Önce kelimeyi yüksek sesle oku.":"Kelimeyi yüksek sesle oku, sonra dinleyip karşılaştır.");
+if(R)el("button","🎙️ Okudum, dinle beni","opt",()=>{try{speechSynthesis.cancel();rec=new R();rec.lang="ar-SA";rec.maxAlternatives=3;msg.textContent="Dinliyorum…";rec.onresult=e=>{const a=[...e.results[0]],ok=a.some(x=>like(x.transcript,ar)>=.6);msg.textContent="Duyulan: "+a[0].transcript+(ok?" ✅":" · Tekrar dene.")};rec.onerror=()=>{msg.textContent="Mikrofon seni alamadı. Yazmaya geçebilirsin."};rec.start()}catch(e){msg.textContent="Mikrofon başlatılamadı."}});
+el("button","✍️ Yazmaya geç","go opt",()=>trace(i,k))}
+function trace(i,k){try{rec&&rec.abort()}catch(e){}clear();const [ar,tr]=L[i].w[k];el("button","← Derse dön","",()=>intro(i));el("p",tr+" · Silik yazının üstünden sağdan sola geç.");
+const c=el("canvas","","row"),W=$("out").clientWidth,H=220,D=window.devicePixelRatio||1;c.style.cssText="display:block;padding:0;touch-action:none;width:"+W+"px;height:"+H+"px";
+const make=()=>{const a=document.createElement("canvas");a.width=W*D;a.height=H*D;const g=a.getContext("2d");g.scale(D,D);return [a,g]};
+c.width=W*D;c.height=H*D;const g=c.getContext("2d"),[word,wg]=make(),[ink,ig]=make(),[mix2,mg]=make();
+const css=getComputedStyle(document.documentElement),msg=el("p","");let down=false,last,done=false,ready=false;
+function paint(){g.clearRect(0,0,c.width,c.height);g.globalAlpha=.18;g.drawImage(word,0,0);g.globalAlpha=1;mg.setTransform(1,0,0,1,0,0);mg.globalCompositeOperation="source-over";mg.clearRect(0,0,c.width,c.height);mg.drawImage(ink,0,0);mg.globalCompositeOperation="source-in";mg.drawImage(word,0,0);g.drawImage(mix2,0,0)}
+document.fonts.load("100px Amiri",ar).catch(()=>{}).then(()=>{let f=120;wg.font=f+"px Amiri,serif";f=Math.min(f,f*(W-30)/wg.measureText(ar).width);wg.font=f+"px Amiri,serif";wg.direction="rtl";wg.textAlign="center";wg.textBaseline="middle";wg.fillStyle=css.getPropertyValue("--ink");wg.fillText(ar,W/2,H/2);ready=true;paint()});
+const pos=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+function line(a,b){ig.lineWidth=22;ig.lineCap="round";ig.beginPath();ig.moveTo(...a);ig.lineTo(b[0]+.1,b[1]);ig.stroke();paint()}
+c.onpointerdown=e=>{if(!ready)return;down=true;c.setPointerCapture(e.pointerId);last=pos(e);line(last,last)};
+c.onpointermove=e=>{if(down){const p=pos(e);line(last,p);last=p}};
+c.onpointercancel=()=>{down=false};
+c.onpointerup=()=>{down=false;const a=wg.getImageData(0,0,c.width,c.height).data,b=ig.getImageData(0,0,c.width,c.height).data;let all=0,hit=0,drawn=0;for(let j=3;j<a.length;j+=4){if(b[j]>50)drawn++;if(a[j]>100){all++;if(b[j]>50)hit++}}
+const pc=Math.round(100*hit/(all||1));if(drawn>all*5){msg.textContent="Karalama oldu. Temizle ve harflerin üstünden geç.";return}msg.textContent="Tamamlanan: %"+pc;if(pc>=85&&!done){done=true;gain(5);msg.textContent="✅ Güzel yazdın! +5 puan"}};
+el("button","Temizle","opt",()=>{ig.clearRect(0,0,W,H);msg.textContent="";paint()});el("button","Sonraki kelime","go opt",()=>writing(i,k+1))}
+home();
 </script></body></html>
