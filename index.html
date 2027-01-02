@@ -78,7 +78,7 @@ const done=S.kd[i]||(S.kd[i]=[]);let queue=mix(items.filter(x=>!done.includes(ke
 if(!queue.length){done.length=0;queue=mix(items)}
 (function next(){clear();el("button","← Derse dön (ilerlemen saklanır)","",()=>intro(i));
 if(!queue.length){S.k[i]=1;check(i);el("h2","🎉 Bu dersin bütün kelimelerini iki yönde de bildin!");el("button","Derse dön","go opt",()=>intro(i));return}
-const item=queue.shift(),[w,f]=item,g=1-f;el("progress","").value=done.length/items.length;el("p",done.length+" / "+items.length);
+const item=queue.shift(),[w,f]=item,g=f;el("progress","").value=done.length/items.length;el("p",done.length+" / "+items.length);
 el("p",f?"Arapçasını bul:":"Türkçesini bul:");el("div",w[g],"big");if(f&&pic(w[1]))el("div",pic(w[1]),"big");if(!f){el("button","\ud83d\udd0a Dinle","opt",()=>say(w[0]));say(w[0])}
 let answered=false;const others=[...new Map(mix(ws.filter(o=>o[0]!==w[0]&&o[1]!==w[1])).map(o=>[o[f?0:1],o])).values()].slice(0,3);
 const opts=mix([w,...others]),buttons=opts.map(o=>el("button",o[f?0:1],"opt",function(){if(answered)return;answered=true;const ok=o===w;
