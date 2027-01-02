@@ -73,11 +73,11 @@ X.push(...[
 ].map(s=>s.split("|").map(q=>q.split(";"))));
 X[12]=X[12].concat(X.splice(13,1)[0]);
 function drill(i,k,ok){clear();el("button","← Derse dön","",()=>intro(i));const a=X[i];
-if(k>=a.length){el("h2","Bitti: "+ok+" / "+a.length);el("button","Tekrar","go opt",()=>drill(i,0,0));return}
+if(k>=a.length){const pass=ok>=Math.ceil(a.length*.75);if(pass){S.x[i]=1;check(i)}el("h2","Bitti: "+ok+" / "+a.length);el("p",pass?"✅ Alıştırma tamam.":"Geçmek için en az "+Math.ceil(a.length*.75)+" doğru gerekli.");el("button","Tekrar","go opt",()=>drill(i,0,0));el("button","Derse dön","opt",()=>intro(i));return}
 const [q,c,y,z,n]=a[k];el("p",(k+1)+" / "+a.length);el("h2",q);let done=false;
 mix([c,y,z]).forEach(o=>el("button",o,"opt",function(){if(done)return;done=true;const r=o===c;this.classList.add(r?"ok":"no");if(r)gain(5);el("p",(r?"Doğru. ":"Doğrusu aşağıda. ")+n);if(!r)el("p",c);el("button","Devam","go opt",()=>drill(i,k+1,ok+(r?1:0)))}))}
 const $=document.getElementById.bind(document),AR=/[\u0600-\u06FF]/;
-let S={xp:0,open:1,streak:0,last:"",review:"",err:{},done:0,talk:0,q:{},t:{},wr:{}};
+let S={xp:0,open:1,streak:0,last:"",review:"",err:{},done:0,talk:0,q:{},t:{},wr:{},x:{}};
 try{Object.assign(S,JSON.parse(localStorage.argame))}catch(e){}
 const save=()=>{try{localStorage.argame=JSON.stringify(S)}catch(e){}};
 const day=(n=0)=>new Date(Date.now()-n*864e5).toLocaleDateString("en-CA");
@@ -96,7 +96,7 @@ L.forEach((d,i)=>{const b=el("button",(i<S.open?(i<S.done?"✅ ":"▶ "):"🔒 "
 el("h2","Ödüller");
 [["🌱 İlk ders",S.done>=1],["🗣️ İlk konuşma",S.talk>0],["🔥 3 günlük seri",S.streak>=3],["🏅 7 günlük seri",S.streak>=7],["💎 500 puan",S.xp>=500],["🏆 Tüm dersler",S.done>=L.length]].forEach(([n,ok])=>el("p",(ok?"":"🔒 ")+n))}
 function intro(i){clear();const d=L[i];el("button","← Ana ekran","",home);el("h2",(i+1)+". ders");el("p","").innerHTML=d.k;
-const all=i<S.done,mark=x=>all||x?"✅":"⬜";el("p","Dersi geçmek için: "+mark(S.q[i])+" Oyun · "+mark(S.t[i])+" Konuşma · "+mark((S.wr[i]||[]).length>=d.w.length)+" Yazma ("+(S.wr[i]||[]).length+"/"+d.w.length+")");
+const all=i<S.done,mark=x=>all||x?"✅":"⬜";el("p","Dersi geçmek için: "+mark(S.q[i])+" Oyun · "+mark(S.t[i])+" Konuşma · "+mark((S.wr[i]||[]).length>=d.w.length)+" Yazma ("+(S.wr[i]||[]).length+"/"+d.w.length+") · "+mark(S.x[i])+" Alıştırma");
 el("button","Oyuna başla (10 soru, 8 doğru gerekli)","go opt",()=>play(i));el("button","🎙️ Karşılıklı konuşma","opt",()=>talk(i,0));el("button","✍️ Okuma ve yazma","opt",()=>writing(i,0));if(X[i])el("button","📝 Alıştırmalar","opt",()=>drill(i,0,0));
 el("h2","Kelimeler");d.w.forEach(w=>{const b=el("button","","row",()=>say(w[0]));b.innerHTML=`<span>${w[1]}</span><span class="ar" lang="ar">${w[0]}</span>`})}
 function play(i){
@@ -162,7 +162,7 @@ c.onpointercancel=()=>{down=false};
 c.onpointerup=()=>{down=false;const a=wg.getImageData(0,0,c.width,c.height).data,b=ig.getImageData(0,0,c.width,c.height).data;let all=0,hit=0,drawn=0;for(let j=3;j<a.length;j+=4){if(b[j]>50)drawn++;if(a[j]>100){all++;if(b[j]>50)hit++}}
 const pc=Math.round(100*hit/(all||1));if(drawn>all*5){msg.textContent="Karalama oldu. Temizle ve harflerin üstünden geç.";return}msg.textContent="Tamamlanan: %"+pc;if(pc>=85&&!done){done=true;gain(5);const w=S.wr[i]||(S.wr[i]=[]);if(!w.includes(k))w.push(k);check(i);msg.textContent="✅ Güzel yazdın! +5 puan"}};
 el("button","Temizle","opt",()=>{ig.clearRect(0,0,W,H);msg.textContent="";paint()});el("button","Sonraki kelime","go opt",()=>writing(i,k+1))}
-function check(i){if(S.q[i]&&S.t[i]&&(S.wr[i]||[]).length>=L[i].w.length){S.done=Math.max(S.done,i+1);S.open=Math.max(S.open,Math.min(L.length,i+2))}save()}
+function check(i){if(S.q[i]&&S.t[i]&&S.x[i]&&(S.wr[i]||[]).length>=L[i].w.length){S.done=Math.max(S.done,i+1);S.open=Math.max(S.open,Math.min(L.length,i+2))}save()}
 function talk2(i,k){try{rec&&rec.abort()}catch(e){}clear();const d=L[i].d;el("button","← Derse dön","",()=>{try{rec&&rec.abort()}catch(e){}intro(i)});
 if(k>=d.length){S.t[i]=1;S.talk++;check(i);el("h2","🎉 Konuşmayı tamamladın!");return}
 const q=d[k][0],[ans,tr]=d[k+1];el("p","Soru "+(k/2+1)+" / "+d.length/2);el("div",q,"big");el("button","🔊 Soruyu dinle","opt",()=>say(q));say(q);
