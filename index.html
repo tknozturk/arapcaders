@@ -72,12 +72,25 @@ X.push(...[
 "أَنَا مِنْ ___.;مَكَّةَ;مَكَّةٍ;مَكَّةِ;Tenvinsiz isim|هٰذَا الْكِتَابُ ___.;لِأَحْمَدَ;لِأَحْمَدٍ;لِأَحْمَدِ;Esre yerine üstün|هَاتِ ___ يَا خَالِدُ.;الْفِنْجَانَ;الْفِنْجَانُ;الْفِنْجَانِ;Nesne üstün"
 ].map(s=>s.split("|").map(q=>q.split(";"))));
 X[12]=X[12].concat(X.splice(13,1)[0]);
+const E=Object.fromEntries("ev:🏠|mescit:🕌|kapı:🚪|kitap:📕|kalem:🖊️|anahtar:🔑|yatak:🛏️|sandalye:🪑|gömlek:👔|yıldız:⭐|doktor:👨‍⚕️|çocuk:👦|öğrenci:🧑‍🎓|adam:👨|tüccar:🧑‍💼|köpek:🐕|kedi:🐈|eşek:🫏|at:🐎|deve:🐪|horoz:🐓|öğretmen:🧑‍🏫|taş:🪨|süt:🥛|ay:🌙|yeni:🆕|sıcak:🔥|soğuk:❄️|büyük:🐘|küçük:🐜|ağır:🏋️|hafif:🪶|güzel:🌸|hasta:🤒|zengin:💰|dükkân:🏪|elma:🍎|su:💧|defter:📓|kâğıt:📄|banyo:🛁|mutfak:🍳|tuvalet:🚽|saat:⌚|okul:🏫|üniversite:🎓|güneş:☀️|gökyüzü:🌌|Japonya:🇯🇵|Çin:🇨🇳|Hindistan:🇮🇳|çanta:👜|araba:🚗|cadde:🛣️|Kâbe:🕋|kız:👧|anne:👩|ütü:♨️|bisiklet:🚲|kaşık:🥄|tencere:🍲|inek:🐄|çiftçi:🧑‍🌾|burun:👃|ağız:👄|kulak:👂|göz:👁️|el:✋|ayak:🦶|pencere:🪟|çay:🍵|kahve:☕|et:🥩|hemşire:👩‍⚕️|bahçe:🏡|yumurta:🥚|tavuk:🐔|ördek:🦆|hastane:🏥|bıçak:🔪|serçe:🐦|kuş:🐦|meyve:🍇|kütüphane:📚|baba:👨|ağaç:🌳|lokanta:🍽️|köy:🏘️|havalimanı:✈️|dağ:⛰️|nehir:🏞️|deniz:🌊|otel:🏨|otobüs:🚌|fincan:☕|kırmızı:🟥|mavi:🟦|yeşil:🟩|siyah:⬛|sarı:🟨|beyaz:⬜".split("|").map(x=>x.split(":"))),pic=t=>E[t]||"";
+function master(i){const ws=L[i].w,items=ws.flatMap(w=>[[w,1],[w,0]]),key=([w,f])=>w[0]+"|"+f;
+const done=S.kd[i]||(S.kd[i]=[]);let queue=mix(items.filter(x=>!done.includes(key(x))));
+if(!queue.length){done.length=0;queue=mix(items)}
+(function next(){clear();el("button","← Derse dön (ilerlemen saklanır)","",()=>intro(i));
+if(!queue.length){S.k[i]=1;check(i);el("h2","🎉 Bu dersin bütün kelimelerini iki yönde de bildin!");el("button","Derse dön","go opt",()=>intro(i));return}
+const item=queue.shift(),[w,f]=item,g=1-f;el("progress","").value=done.length/items.length;el("p",done.length+" / "+items.length);
+el("p",f?"Arapçasını bul:":"Türkçesini bul:");el("div",w[g],"big");if(f&&pic(w[1]))el("div",pic(w[1]),"big");if(!f){el("button","\ud83d\udd0a Dinle","opt",()=>say(w[0]));say(w[0])}
+let answered=false;const others=[...new Map(mix(ws.filter(o=>o[0]!==w[0]&&o[1]!==w[1])).map(o=>[o[f?0:1],o])).values()].slice(0,3);
+const opts=mix([w,...others]),buttons=opts.map(o=>el("button",o[f?0:1],"opt",function(){if(answered)return;answered=true;const ok=o===w;
+this.classList.add(ok?"ok":"no");buttons[opts.indexOf(w)].classList.add("ok");if(f)say(w[0]);
+if(ok){if(!done.includes(key(item)))done.push(key(item));gain(5)}else{queue.splice(Math.min(3,queue.length),0,item);S.err[w[0]]=(S.err[w[0]]||0)+1;save()}
+if(!f&&pic(w[1]))el("div",pic(w[1]),"big");el("p",ok?"Doğru.":"Yanlış, bu kelime tekrar gelecek.");el("button","Devam","go opt",next).scrollIntoView({block:"nearest"})}))})()}
 function drill(i,k,ok){clear();el("button","← Derse dön","",()=>intro(i));const a=X[i];
 if(k>=a.length){const pass=ok>=Math.ceil(a.length*.75);if(pass){S.x[i]=1;check(i)}el("h2","Bitti: "+ok+" / "+a.length);el("p",pass?"✅ Alıştırma tamam.":"Geçmek için en az "+Math.ceil(a.length*.75)+" doğru gerekli.");el("button","Tekrar","go opt",()=>drill(i,0,0));el("button","Derse dön","opt",()=>intro(i));return}
 const [q,c,y,z,n]=a[k];el("p",(k+1)+" / "+a.length);el("h2",q);let done=false;
 mix([c,y,z]).forEach(o=>el("button",o,"opt",function(){if(done)return;done=true;const r=o===c;this.classList.add(r?"ok":"no");if(r)gain(5);el("p",(r?"Doğru. ":"Doğrusu aşağıda. ")+n);if(!r)el("p",c);el("button","Devam","go opt",()=>drill(i,k+1,ok+(r?1:0)))}))}
 const $=document.getElementById.bind(document),AR=/[\u0600-\u06FF]/;
-let S={xp:0,open:1,streak:0,last:"",review:"",err:{},done:0,talk:0,q:{},t:{},wr:{},x:{}};
+let S={xp:0,open:1,streak:0,last:"",review:"",err:{},done:0,talk:0,q:{},t:{},wr:{},x:{},k:{},kd:{}};
 try{Object.assign(S,JSON.parse(localStorage.argame))}catch(e){}
 const save=()=>{try{localStorage.argame=JSON.stringify(S)}catch(e){}};
 const day=(n=0)=>new Date(Date.now()-n*864e5).toLocaleDateString("en-CA");
@@ -96,9 +109,9 @@ L.forEach((d,i)=>{const b=el("button",(i<S.open?(i<S.done?"✅ ":"▶ "):"🔒 "
 el("h2","Ödüller");
 [["🌱 İlk ders",S.done>=1],["🗣️ İlk konuşma",S.talk>0],["🔥 3 günlük seri",S.streak>=3],["🏅 7 günlük seri",S.streak>=7],["💎 500 puan",S.xp>=500],["🏆 Tüm dersler",S.done>=L.length]].forEach(([n,ok])=>el("p",(ok?"":"🔒 ")+n))}
 function intro(i){clear();const d=L[i];el("button","← Ana ekran","",home);el("h2",(i+1)+". ders");el("p","").innerHTML=d.k;
-const all=i<S.done,mark=x=>all||x?"✅":"⬜";el("p","Dersi geçmek için: "+mark(S.q[i])+" Oyun · "+mark(S.t[i])+" Konuşma · "+mark((S.wr[i]||[]).length>=d.w.length)+" Yazma ("+(S.wr[i]||[]).length+"/"+d.w.length+") · "+mark(S.x[i])+" Alıştırma");
+const all=i<S.done,mark=x=>all||x?"✅":"⬜";el("p","Dersi geçmek için: "+mark(S.q[i])+" Oyun · "+mark(S.t[i])+" Konuşma · "+mark((S.wr[i]||[]).length>=d.w.length)+" Yazma ("+(S.wr[i]||[]).length+"/"+d.w.length+") · "+mark(S.x[i])+" Alıştırma · "+mark(S.k[i])+" Kelime ustalığı");el("button","🧠 Kelime ustalığı (tüm kelimeler)","go opt",()=>master(i));
 el("button","Oyuna başla (10 soru, 8 doğru gerekli)","go opt",()=>play(i));el("button","🎙️ Karşılıklı konuşma","opt",()=>talk(i,0));el("button","✍️ Okuma ve yazma","opt",()=>writing(i,0));if(X[i])el("button","📝 Alıştırmalar","opt",()=>drill(i,0,0));
-el("h2","Kelimeler");d.w.forEach(w=>{const b=el("button","","row",()=>say(w[0]));b.innerHTML=`<span>${w[1]}</span><span class="ar" lang="ar">${w[0]}</span>`})}
+el("h2","Kelimeler");d.w.forEach(w=>{const b=el("button","","row",()=>say(w[0]));b.innerHTML=`<span>${pic(w[1])} ${w[1]}</span><span class="ar" lang="ar">${w[0]}</span>`})}
 function play(i){
 const review=i<0,pool=review?L.slice(0,Math.max(1,S.done)).flatMap(d=>d.w):L[i].w,n=review?8:10;
 const words=mix(pool).sort((a,b)=>(S.err[b[0]]||0)-(S.err[a[0]]||0)).slice(0,n);
@@ -143,7 +156,7 @@ rec.onnomatch=()=>{msg.textContent="Anlayamadım, tekrar dene."};rec.start()}cat
 el("button","Sonraki satır","opt",go)}
 function writing(i,k){clear();const ws=L[i].w;el("button","← Derse dön","",()=>intro(i));
 if(k>=ws.length){const m=ws.findIndex((w,j)=>!(S.wr[i]||[]).includes(j));if(m<0)el("h2","🎉 Bütün kelimeleri yazdın!");else{el("h2","Eksik kelimeler var");el("button","Eksiklere dön","go opt",()=>writing(i,m))}return}
-const [ar,tr]=ws[k];el("p",(k+1)+" / "+ws.length+" · Oku: "+tr);el("div",ar,"big");el("button","🔊 Dinle","opt",()=>say(ar));
+const [ar,tr]=ws[k];el("p",(k+1)+" / "+ws.length+" · Oku: "+tr);if(pic(tr))el("div",pic(tr),"big");el("div",ar,"big");el("button","🔊 Dinle","opt",()=>say(ar));
 const R=window.SpeechRecognition||window.webkitSpeechRecognition,msg=el("p",R?"Önce kelimeyi yüksek sesle oku.":"Kelimeyi yüksek sesle oku, sonra dinleyip karşılaştır.");
 if(R)el("button","🎙️ Okudum, dinle beni","opt",()=>{try{speechSynthesis.cancel();rec=new R();rec.lang="ar-SA";rec.maxAlternatives=3;msg.textContent="Dinliyorum…";rec.onresult=e=>{const a=[...e.results[0]],ok=a.some(x=>like(x.transcript,ar)>=.6);msg.textContent="Duyulan: "+a[0].transcript+(ok?" ✅":" · Tekrar dene.")};rec.onerror=()=>{msg.textContent="Mikrofon seni alamadı. Yazmaya geçebilirsin."};rec.start()}catch(e){msg.textContent="Mikrofon başlatılamadı."}});
 el("button","✍️ Yazmaya geç","go opt",()=>trace(i,k))}
@@ -162,7 +175,7 @@ c.onpointercancel=()=>{down=false};
 c.onpointerup=()=>{down=false;const a=wg.getImageData(0,0,c.width,c.height).data,b=ig.getImageData(0,0,c.width,c.height).data;let all=0,hit=0,drawn=0;for(let j=3;j<a.length;j+=4){if(b[j]>50)drawn++;if(a[j]>100){all++;if(b[j]>50)hit++}}
 const pc=Math.round(100*hit/(all||1));if(drawn>all*5){msg.textContent="Karalama oldu. Temizle ve harflerin üstünden geç.";return}msg.textContent="Tamamlanan: %"+pc;if(pc>=85&&!done){done=true;gain(5);const w=S.wr[i]||(S.wr[i]=[]);if(!w.includes(k))w.push(k);check(i);msg.textContent="✅ Güzel yazdın! +5 puan"}};
 el("button","Temizle","opt",()=>{ig.clearRect(0,0,W,H);msg.textContent="";paint()});el("button","Sonraki kelime","go opt",()=>writing(i,k+1))}
-function check(i){if(S.q[i]&&S.t[i]&&S.x[i]&&(S.wr[i]||[]).length>=L[i].w.length){S.done=Math.max(S.done,i+1);S.open=Math.max(S.open,Math.min(L.length,i+2))}save()}
+function check(i){if(S.q[i]&&S.t[i]&&S.x[i]&&S.k[i]&&(S.wr[i]||[]).length>=L[i].w.length){S.done=Math.max(S.done,i+1);S.open=Math.max(S.open,Math.min(L.length,i+2))}save()}
 function talk2(i,k){try{rec&&rec.abort()}catch(e){}clear();const d=L[i].d;el("button","← Derse dön","",()=>{try{rec&&rec.abort()}catch(e){}intro(i)});
 if(k>=d.length){S.t[i]=1;S.talk++;check(i);el("h2","🎉 Konuşmayı tamamladın!");return}
 const q=d[k][0],[ans,tr]=d[k+1];el("p","Soru "+(k/2+1)+" / "+d.length/2);el("div",q,"big");el("button","🔊 Soruyu dinle","opt",()=>say(q));say(q);
